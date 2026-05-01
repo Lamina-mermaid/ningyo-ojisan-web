@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="たまにハラハラ、少しドキドキ。それでも最後は、やさしさに帰ってくる物語。人魚おじさん物語、毎週note連載中。" />
+  <meta property="og:title" content="人魚おじさん物語" />
+  <meta property="og:description" content="海と地上のあいだで出会った、やさしい物語。" />
+  <meta property="og:type" content="website" />
+  <title>人魚おじさん物語</title>
+
+  <!-- Google Fonts: Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&family=Noto+Serif+JP:wght@300;400;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ───────────────────────────────
+       Design Tokens
+    ─────────────────────────────── */
+    :root {
+      --c-bg:        #EAF8FF;
+      --c-bg2:       #f4fbff;
+      --c-brand:     #1530BC;
+      --c-brand-lt:  #2845d4;
+      --c-teal:      #38b2ac;
+      --c-teal-lt:   #81e6d9;
+      --c-white:     #ffffff;
+      --c-text:      #1a2c5a;
+      --c-sub:       #526080;
+      --c-muted:     #8aa0c0;
+      --c-line:      rgba(21,48,188,0.10);
+
+      --font-sans:   'Noto Sans JP', sans-serif;
+      --font-serif:  'Noto Serif JP', serif;
+
+      --radius-sm:   12px;
+      --radius-md:   20px;
+      --radius-lg:   32px;
+      --radius-xl:   48px;
+
+      --shadow-sm:   0 2px 12px rgba(21,48,188,0.07);
+      --shadow-md:   0 8px 32px rgba(21,48,188,0.10);
+      --shadow-lg:   0 20px 60px rgba(21,48,188,0.13);
+
+      --ease-out:    cubic-bezier(0.22,1,0.36,1);
+    }
+
+    /* ───────────────────────────────
+       Reset & Base
+    ─────────────────────────────── */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      font-weight: 400;
+      background: var(--c-bg);
+      color: var(--c-text);
+      line-height: 1.75;
+      overflow-x: hidden;
+    }
+
+    img { max-width: 100%; display: block; }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* ───────────────────────────────
+       Utilities
+    ─────────────────────────────── */
+    .container {
+      width: 100%;
+      max-width: 900px;
+      margin-inline: auto;
+      padding-inline: 24px;
+    }
+
+    .section {
+      padding-block: 88px;
+    }
+
+    .section-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--c-teal);
+      margin-bottom: 14px;
+    }
+
+    .section-label::before,
+    .section-label::after {
+      content: '';
+      display: block;
+      width: 24px;
+      height: 1px;
+      background: var(--c-teal);
+      opacity: 0.6;
+    }
+
+    .section-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      font-weight: 600;
+      color: var(--c-brand);
+      line-height: 1.4;
+      margin-bottom: 20px;
+    }
+
+    .section-body {
+      font-size: clamp(0.9rem, 2vw, 1rem);
+      color: var(--c-sub);
+      line-height: 2;
+    }
+
+    /* ───────────────────────────────
+       Reveal Animation
+    ─────────────────────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition:
+        opacity 0.75s var(--ease-out),
+        transform 0.75s var(--ease-out);
+    }
+
+    .reveal.is-visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* stagger children */
+    .reveal-children > * {
+      opacity: 0;
+      transform: translateY(20px);
+      transition:
+        opacity 0.6s var(--ease-out),
+        transform 0.6s var(--ease-out);
+    }
+
+    .reveal-children.is-visible > *:nth-child(1) { opacity:1; transform:none; transition-delay:0.05s; }
+    .reveal-children.is-visible > *:nth-child(2) { opacity:1; transform:none; transition-delay:0.13s; }
+    .reveal-children.is-visible > *:nth-child(3) { opacity:1; transform:none; transition-delay:0.21s; }
+    .reveal-children.is-visible > *:nth-child(4) { opacity:1; transform:none; transition-delay:0.29s; }
+    .reveal-children.is-visible > *:nth-child(5) { opacity:1; transform:none; transition-delay:0.37s; }
+    .reveal-children.is-visible > *:nth-child(6) { opacity:1; transform:none; transition-delay:0.45s; }
+
+    /* ───────────────────────────────
+       Floating Bubbles (background)
+    ─────────────────────────────── */
+    @keyframes bubble-rise {
+      0%   { transform: translateY(0) translateX(0);   opacity: 0; }
+      10%  { opacity: 0.6; }
+      90%  { opacity: 0.2; }
+      100% { transform: translateY(-95vh) translateX(20px); opacity: 0; }
+    }
+
+    .bubbles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .bubble {
+      position: absolute;
+      bottom: -40px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%,
+        rgba(255,255,255,0.85),
+        rgba(197,232,248,0.25)
+      );
+      border: 1px solid rgba(255,255,255,0.5);
+      animation: bubble-rise linear infinite;
+    }
+
+    /* sizes & timing */
+    .bubble:nth-child(1)  { left:4%;   width:14px; height:14px; animation-duration:12s; animation-delay:0s;   }
+    .bubble:nth-child(2)  { left:14%;  width:8px;  height:8px;  animation-duration:16s; animation-delay:3s;   }
+    .bubble:nth-child(3)  { left:26%;  width:20px; height:20px; animation-duration:11s; animation-delay:6s;   }
+    .bubble:nth-child(4)  { left:40%;  width:6px;  height:6px;  animation-duration:9s;  animation-delay:1s;   }
+    .bubble:nth-child(5)  { left:54%;  width:12px; height:12px; animation-duration:14s; animation-delay:4s;   }
+    .bubble:nth-child(6)  { left:66%;  width:18px; height:18px; animation-duration:10s; animation-delay:8s;   }
+    .bubble:nth-child(7)  { left:78%;  width:9px;  height:9px;  animation-duration:13s; animation-delay:2s;   }
+    .bubble:nth-child(8)  { left:88%;  width:15px; height:15px; animation-duration:15s; animation-delay:5s;   }
+    .bubble:nth-child(9)  { left:33%;  width:7px;  height:7px;  animation-duration:17s; animation-delay:9s;   }
+    .bubble:nth-child(10) { left:60%;  width:11px; height:11px; animation-duration:12s; animation-delay:7s;   }
+
+    /* ───────────────────────────────
+       Header / Nav
+    ─────────────────────────────── */
+    .header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 200;
+      background: rgba(234,248,255,0.80);
+      backdrop-filter: blur(16px) saturate(160%);
+      -webkit-backdrop-filter: blur(16px) saturate(160%);
+      border-bottom: 1px solid var(--c-line);
+      transition: background 0.3s;
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+      padding-inline: 24px;
+      max-width: 1000px;
+      margin-inline: auto;
+    }
+
+    .header-logo {
+      font-family: var(--font-serif);
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--c-brand);
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    .header-logo span {
+      opacity: 0.55;
+      font-size: 0.78rem;
+      font-family: var(--font-sans);
+      font-weight: 400;
+      margin-left: 6px;
+    }
+
+    .header-nav {
+      display: flex;
+      gap: 28px;
+      list-style: none;
+    }
+
+    .header-nav a {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--c-sub);
+      letter-spacing: 0.03em;
+      transition: color 0.2s;
+    }
+
+    .header-nav a:hover { color: var(--c-brand); }
+
+    .header-cta {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--c-white);
+      background: var(--c-brand);
+      padding: 7px 18px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+      transition: background 0.2s, transform 0.2s;
+      white-space: nowrap;
+    }
+
+    .header-cta:hover {
+      background: var(--c-brand-lt);
+      transform: translateY(-1px);
+    }
+
+    @media (max-width: 640px) {
+      .header-nav { display: none; }
+    }
+
+    /* ───────────────────────────────
+       HERO
+    ─────────────────────────────── */
+    .hero {
+      position: relative;
+      z-index: 1;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 100px 24px 72px;
+      overflow: hidden;
+    }
+
+    /* hero image background */
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+    }
+
+    .hero-bg img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+    }
+
+    /* dark-to-transparent overlay — bottom heavy so text is readable */
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(
+          to bottom,
+          rgba(10, 30, 80, 0.30) 0%,
+          rgba(10, 30, 80, 0.10) 40%,
+          rgba(10, 30, 80, 0.55) 75%,
+          rgba(10, 30, 80, 0.80) 100%
+        );
+      z-index: -1;
+    }
+
+    /* subtle vignette on sides */
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 110% 100% at 50% 50%,
+          transparent 60%,
+          rgba(10, 30, 80, 0.25) 100%);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .hero-content {
+      max-width: 680px;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.20em;
+      color: var(--c-teal-lt);
+      text-transform: uppercase;
+      margin-bottom: 32px;
+      animation: fade-in-up 0.8s var(--ease-out) 0.1s both;
+    }
+
+    .hero-eyebrow::before,
+    .hero-eyebrow::after {
+      content: '';
+      display: block;
+      width: 28px;
+      height: 1px;
+      background: currentColor;
+      opacity: 0.7;
+    }
+
+    /* wave decorative icon */
+    .hero-wave-icon {
+      display: block;
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 24px;
+      animation: float 5s ease-in-out infinite, fade-in-up 0.9s var(--ease-out) 0.15s both;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      40%       { transform: translateY(-10px) rotate(2deg); }
+      70%       { transform: translateY(-5px) rotate(-1deg); }
+    }
+
+    .hero-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.6rem, 4.2vw, 2.6rem);
+      font-weight: 600;
+      color: var(--c-white);
+      line-height: 1.75;
+      letter-spacing: 0.03em;
+      margin-bottom: 24px;
+      max-width: 640px;
+      margin-inline: auto;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      text-shadow: 0 2px 16px rgba(10,30,80,0.5);
+      animation: fade-in-up 1s var(--ease-out) 0.25s both;
+    }
+
+    .hero-title em {
+      font-style: normal;
+      background: linear-gradient(135deg, #81e6d9, #63b3ed, #a3d8f4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(0.88rem, 2vw, 1rem);
+      color: rgba(255,255,255,0.80);
+      line-height: 1.9;
+      margin-bottom: 44px;
+      text-shadow: 0 1px 8px rgba(10,30,80,0.4);
+      animation: fade-in-up 1s var(--ease-out) 0.35s both;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: center;
+      animation: fade-in-up 1s var(--ease-out) 0.45s both;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--c-white);
+      background: var(--c-brand);
+      padding: 15px 36px;
+      border-radius: 999px;
+      box-shadow: 0 8px 28px rgba(21,48,188,0.28);
+      transition: background 0.25s, transform 0.25s, box-shadow 0.25s;
+    }
+
+    .btn-primary:hover {
+      background: var(--c-brand-lt);
+      transform: translateY(-3px);
+      box-shadow: 0 14px 40px rgba(21,48,188,0.35);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--c-brand);
+      background: rgba(21,48,188,0.07);
+      border: 1.5px solid rgba(21,48,188,0.15);
+      padding: 14px 28px;
+      border-radius: 999px;
+      transition: background 0.25s, transform 0.25s;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(21,48,188,0.12);
+      transform: translateY(-2px);
+    }
+
+    @keyframes fade-in-up {
+      from { opacity:0; transform:translateY(28px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+
+    /* scroll indicator */
+    .scroll-hint {
+      position: absolute;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      color: rgba(255,255,255,0.55);
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      animation: fade-in-up 1s var(--ease-out) 1s both;
+    }
+
+    .scroll-hint-line {
+      width: 1px;
+      height: 32px;
+      background: linear-gradient(to bottom, var(--c-muted), transparent);
+      animation: scroll-line 2s ease-in-out infinite;
+    }
+
+    @keyframes scroll-line {
+      0%,100% { opacity:0.4; transform:scaleY(1) translateY(0); }
+      50%      { opacity:1;   transform:scaleY(1.3) translateY(4px); }
+    }
+
+    /* Wave Divider */
+    .wave {
+      position: relative;
+      z-index: 1;
+      overflow: hidden;
+      line-height: 0;
+      margin-top: -2px;
+    }
+
+    .wave svg { display:block; width:100%; }
+
+    /* ───────────────────────────────
+       Story Section
+    ─────────────────────────────── */
+    .story-section {
+      position: relative;
+      z-index: 1;
+      background: var(--c-white);
+    }
+
+    .story-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: center;
+    }
+
+    @media (max-width: 680px) {
+      .story-layout { grid-template-columns: 1fr; gap: 40px; }
+    }
+
+    .story-decoration {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .story-orb {
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 35% 30%,
+          rgba(255,255,255,0.9) 0%,
+          rgba(197,232,248,0.6) 40%,
+          rgba(56,178,172,0.2) 80%,
+          transparent 100%
+        );
+      border: 1px solid rgba(56,178,172,0.2);
+      box-shadow:
+        0 0 0 20px rgba(56,178,172,0.04),
+        0 0 0 40px rgba(56,178,172,0.02),
+        var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: float 6s ease-in-out infinite;
+      position: relative;
+    }
+
+    .story-orb-inner {
+      font-size: 5rem;
+      filter: drop-shadow(0 4px 16px rgba(21,48,188,0.12));
+    }
+
+    /* floating sparkles around orb */
+    .orb-sparkle {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(56,178,172,0.5);
+      animation: sparkle-float 4s ease-in-out infinite;
+    }
+
+    .orb-sparkle:nth-child(1) { width:8px;  height:8px;  top:15%;  right:10%; animation-delay:0s; }
+    .orb-sparkle:nth-child(2) { width:5px;  height:5px;  bottom:20%; left:8%;  animation-delay:1s; }
+    .orb-sparkle:nth-child(3) { width:6px;  height:6px;  top:40%;  left:2%;  animation-delay:2s; }
+
+    @keyframes sparkle-float {
+      0%,100% { transform:translateY(0) scale(1); opacity:0.5; }
+      50%      { transform:translateY(-12px) scale(1.2); opacity:1; }
+    }
+
+    .story-text-block .section-title {
+      margin-bottom: 16px;
+    }
+
+    .story-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--c-teal);
+      background: rgba(56,178,172,0.10);
+      border: 1px solid rgba(56,178,172,0.20);
+      padding: 4px 14px;
+      border-radius: 999px;
+      letter-spacing: 0.08em;
+      margin-bottom: 20px;
+    }
+
+    /* ───────────────────────────────
+       Characters Section
+    ─────────────────────────────── */
+    .characters-section {
+      position: relative;
+      z-index: 1;
+      background: linear-gradient(180deg, var(--c-bg) 0%, #f0faff 100%);
+    }
+
+    .characters-header {
+      text-align: center;
+      margin-bottom: 56px;
+    }
+
+    .char-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    /* 5番目のカードを中央揃えに */
+    .char-grid > *:nth-child(4) {
+      grid-column: 1 / 2;
+      margin-left: auto;
+      width: 100%;
+    }
+
+    .char-grid > *:nth-child(5) {
+      grid-column: 2 / 3;
+      width: 100%;
+    }
+
+    @media (max-width: 700px) {
+      .char-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .char-grid > *:nth-child(4),
+      .char-grid > *:nth-child(5) {
+        grid-column: auto;
+        margin-left: 0;
+      }
+    }
+
+    @media (max-width: 440px) {
+      .char-grid { grid-template-columns: 1fr; }
+    }
+
+    .char-card {
+      background: rgba(255,255,255,0.85);
+      border: 1px solid var(--c-line);
+      border-radius: var(--radius-md);
+      padding: 32px 20px 24px;
+      text-align: center;
+      backdrop-filter: blur(8px);
+      transition: transform 0.30s var(--ease-out), box-shadow 0.30s var(--ease-out);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .char-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      border-radius: var(--radius-md) var(--radius-md) 0 0;
+    }
+
+    .char-card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    /* per-character accent colors */
+    .char-amabo::before   { background: linear-gradient(90deg, #7ab8e8, #a8d8f0, #5090d0); }
+    .char-ojisan::before  { background: linear-gradient(90deg, #38b2ac, #4dd0c4, #2a9999); }
+    .char-hamachi::before { background: linear-gradient(90deg, #f6ad55, #f5a623, #e8901a); }
+    .char-purusk::before  { background: linear-gradient(90deg, #63b3ed, #90cdf4, #4299e1); }
+    .char-pururi::before  { background: linear-gradient(90deg, #f687b3, #fbb6ce, #ed64a6); }
+
+    .char-avatar {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      margin: 0 auto 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      position: relative;
+    }
+
+    .char-amabo   .char-avatar { background: linear-gradient(135deg, #dbeafe, #bfdbfe); }
+    .char-ojisan  .char-avatar { background: linear-gradient(135deg, #ccfbf1, #99f6e4); }
+    .char-hamachi .char-avatar { background: linear-gradient(135deg, #fef3c7, #fde68a); }
+    .char-purusk  .char-avatar { background: linear-gradient(135deg, #dbeafe, #bfdbfe); }
+    .char-pururi  .char-avatar { background: linear-gradient(135deg, #fce7f3, #fbcfe8); }
+
+    .char-avatar::after {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      border: 2px solid currentColor;
+      opacity: 0.15;
+    }
+
+    .char-name {
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--c-brand);
+      margin-bottom: 4px;
+    }
+
+    .char-role {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--c-muted);
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .char-desc {
+      font-size: 0.83rem;
+      color: var(--c-sub);
+      line-height: 1.75;
+    }
+
+    /* ───────────────────────────────
+       Latest Story CTA
+    ─────────────────────────────── */
+    .cta-section {
+      position: relative;
+      z-index: 1;
+      background: var(--c-white);
+      overflow: hidden;
+    }
+
+    .cta-section::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 100%,
+          rgba(56,178,172,0.10) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 50% at 90% 10%,
+          rgba(21,48,188,0.05) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .cta-inner {
+      text-align: center;
+      position: relative;
+    }
+
+    .cta-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--c-white);
+      background: var(--c-teal);
+      padding: 5px 16px;
+      border-radius: 999px;
+      margin-bottom: 24px;
+      letter-spacing: 0.08em;
+    }
+
+    .cta-badge::before {
+      content: '●';
+      font-size: 0.55rem;
+      animation: blink 1.5s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+      0%,100% { opacity:1; }
+      50%      { opacity:0.3; }
+    }
+
+    .cta-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.4rem, 3.5vw, 1.9rem);
+      font-weight: 600;
+      color: var(--c-brand);
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .cta-desc {
+      font-size: 0.9rem;
+      color: var(--c-sub);
+      margin-bottom: 36px;
+      line-height: 2;
+    }
+
+    .cta-note-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--c-white);
+      background: var(--c-brand);
+      padding: 17px 42px;
+      border-radius: 999px;
+      box-shadow: 0 10px 32px rgba(21,48,188,0.30);
+      transition: background 0.25s, transform 0.25s, box-shadow 0.25s;
+    }
+
+    .cta-note-btn:hover {
+      background: var(--c-brand-lt);
+      transform: translateY(-3px);
+      box-shadow: 0 18px 44px rgba(21,48,188,0.38);
+    }
+
+    .note-icon {
+      width: 22px;
+      height: 22px;
+      background: var(--c-white);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      color: var(--c-brand);
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .cta-url {
+      display: block;
+      margin-top: 14px;
+      font-size: 0.75rem;
+      color: var(--c-muted);
+      letter-spacing: 0.05em;
+    }
+
+    /* ───────────────────────────────
+       SNS Section
+    ─────────────────────────────── */
+    .sns-section {
+      position: relative;
+      z-index: 1;
+      background: linear-gradient(180deg, #f0faff 0%, var(--c-bg) 100%);
+    }
+
+    .sns-header {
+      text-align: center;
+      margin-bottom: 44px;
+    }
+
+    .sns-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      justify-content: center;
+    }
+
+    .sns-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 14px 26px;
+      border-radius: 999px;
+      border: 1.5px solid;
+      letter-spacing: 0.04em;
+      transition: transform 0.25s var(--ease-out), background 0.25s, box-shadow 0.25s;
+    }
+
+    .sns-btn:hover { transform: translateY(-3px); }
+
+    .sns-btn-x {
+      color: #0f0f0f;
+      border-color: rgba(0,0,0,0.15);
+      background: rgba(0,0,0,0.03);
+    }
+    .sns-btn-x:hover {
+      background: #0f0f0f;
+      color: #fff;
+      border-color: #0f0f0f;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+    }
+
+    .sns-btn-ig {
+      color: #c13584;
+      border-color: rgba(193,53,132,0.2);
+      background: rgba(193,53,132,0.04);
+    }
+    .sns-btn-ig:hover {
+      background: linear-gradient(135deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 8px 24px rgba(193,53,132,0.30);
+    }
+
+    .sns-btn-yt {
+      color: #cc0000;
+      border-color: rgba(204,0,0,0.18);
+      background: rgba(204,0,0,0.04);
+    }
+    .sns-btn-yt:hover {
+      background: #cc0000;
+      color: #fff;
+      border-color: #cc0000;
+      box-shadow: 0 8px 24px rgba(204,0,0,0.28);
+    }
+
+    .sns-btn-tt {
+      color: #010101;
+      border-color: rgba(0,0,0,0.15);
+      background: rgba(0,0,0,0.03);
+    }
+    .sns-btn-tt:hover {
+      background: #010101;
+      color: #fff;
+      border-color: #010101;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.20);
+    }
+
+    .sns-icon {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      transition: inherit;
+    }
+
+    /* ───────────────────────────────
+       About Section
+    ─────────────────────────────── */
+    .about-section {
+      position: relative;
+      z-index: 1;
+      background: var(--c-white);
+      overflow: hidden;
+    }
+
+    .about-section::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 100% 70% at 50% 50%,
+          rgba(234,248,255,0.8) 0%, transparent 80%);
+      pointer-events: none;
+    }
+
+    .about-inner {
+      max-width: 620px;
+      margin-inline: auto;
+      text-align: center;
+      position: relative;
+    }
+
+    .about-icon {
+      font-size: 3.2rem;
+      margin-bottom: 20px;
+      display: block;
+      animation: float 5s ease-in-out infinite;
+    }
+
+    .about-brand {
+      font-family: var(--font-serif);
+      font-size: 0.75rem;
+      font-weight: 400;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--c-teal);
+      margin-bottom: 10px;
+    }
+
+    .about-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.3rem, 3vw, 1.7rem);
+      font-weight: 600;
+      color: var(--c-brand);
+      margin-bottom: 20px;
+      line-height: 1.4;
+    }
+
+    .about-body {
+      font-size: 0.93rem;
+      color: var(--c-sub);
+      line-height: 2.1;
+    }
+
+    .about-divider {
+      width: 40px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--c-teal), transparent);
+      margin: 28px auto;
+    }
+
+    .about-meta {
+      font-size: 0.75rem;
+      color: var(--c-muted);
+      letter-spacing: 0.06em;
+    }
+
+    /* ───────────────────────────────
+       Footer
+    ─────────────────────────────── */
+    .footer {
+      position: relative;
+      z-index: 1;
+      background: var(--c-brand);
+      color: rgba(255,255,255,0.65);
+      text-align: center;
+      padding: 40px 24px;
+      overflow: hidden;
+    }
+
+    .footer::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 80% 100% at 50% 150%,
+        rgba(56,178,172,0.15) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .footer-logo {
+      font-family: var(--font-serif);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--c-white);
+      margin-bottom: 8px;
+      letter-spacing: 0.04em;
+    }
+
+    .footer-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      justify-content: center;
+      list-style: none;
+      margin-bottom: 20px;
+    }
+
+    .footer-nav a {
+      font-size: 0.78rem;
+      color: rgba(255,255,255,0.55);
+      letter-spacing: 0.04em;
+      transition: color 0.2s;
+    }
+
+    .footer-nav a:hover { color: rgba(255,255,255,0.9); }
+
+    .footer-copy {
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========== BUBBLES ========== -->
+  <div class="bubbles" aria-hidden="true">
+    <div class="bubble"></div><div class="bubble"></div>
+    <div class="bubble"></div><div class="bubble"></div>
+    <div class="bubble"></div><div class="bubble"></div>
+    <div class="bubble"></div><div class="bubble"></div>
+    <div class="bubble"></div><div class="bubble"></div>
+  </div>
+
+  <!-- ========== HEADER ========== -->
+  <header class="header">
+    <div class="header-inner">
+      <a href="#" class="header-logo">
+        人魚おじさん物語
+        <span>Mermaid Uncle's Story</span>
+      </a>
+      <nav aria-label="メインナビゲーション">
+        <ul class="header-nav">
+          <li><a href="#story">物語</a></li>
+          <li><a href="#characters">キャラクター</a></li>
+          <li><a href="#about">About</a></li>
+        </ul>
+      </nav>
+      <a href="https://note.com/ningyo_ojisan" target="_blank" rel="noopener" class="header-cta">
+        noteで読む
+      </a>
+    </div>
+  </header>
+
+  <!-- ========== HERO ========== -->
+  <section class="hero" aria-label="メインビジュアル">
+
+    <!-- 背景イラスト -->
+    <div class="hero-bg">
+      <img src="hero.png" alt="人魚おじさん物語 キャラクターイラスト" fetchpriority="high" />
+    </div>
+
+    <div class="hero-content">
+      <p class="hero-eyebrow">毎週日曜日 11:00 note連載中</p>
+
+      <h1 class="hero-title">
+        たまにハラハラ、少しドキドキ。<br>
+        それでも最後は、<br>
+        <em>やさしさに帰ってくる</em>物語。
+      </h1>
+
+      <p class="hero-subtitle">
+        海と地上のあいだで出会った、やさしい物語。
+      </p>
+
+      <div class="hero-actions">
+        <a href="https://note.com/ningyo_ojisan" target="_blank" rel="noopener" class="btn-primary">
+          📖 &nbsp;noteで読む（無料）
+        </a>
+        <a href="#characters" class="btn-secondary">
+          キャラクターを見る →
+        </a>
+      </div>
+    </div>
+
+    <div class="scroll-hint" aria-hidden="true">
+      <span class="scroll-hint-line"></span>
+      <span>scroll</span>
+    </div>
+
+  </section>
+
+  <!-- Wave divider -->
+  <div class="wave" aria-hidden="true">
+    <svg viewBox="0 0 1200 60" preserveAspectRatio="none">
+      <path d="M0,30 C200,5 400,55 600,30 C800,5 1000,55 1200,30 L1200,60 L0,60 Z"
+            fill="#ffffff"/>
+    </svg>
+  </div>
+
+  <!-- ========== STORY ========== -->
+  <section class="story-section section" id="story">
+    <div class="container">
+      <div class="story-layout">
+
+        <!-- decoration left -->
+        <div class="story-decoration reveal">
+          <div class="story-orb">
+            <div class="orb-sparkle"></div>
+            <div class="orb-sparkle"></div>
+            <div class="orb-sparkle"></div>
+            <div class="story-orb-inner" role="img" aria-label="海のイラスト">🌊</div>
+          </div>
+        </div>
+
+        <!-- text right -->
+        <div class="story-text-block reveal">
+          <p class="section-label">Story</p>
+          <span class="story-tag">ほのぼの × 冒険 × 成長</span>
+          <h2 class="section-title">この物語について</h2>
+          <p class="section-body">
+            海と地上のあいだで出会った、人魚おじさんとアマボ。<br>
+            記憶をなくした海女ボット、関西弁の柴犬はまち、<br>
+            そして少し不思議な仲間たちが、<br>
+            ゆっくりと絆を育てていく物語です。
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Wave divider -->
+  <div class="wave" aria-hidden="true" style="transform:scaleY(-1); margin-bottom:-2px;">
+    <svg viewBox="0 0 1200 60" preserveAspectRatio="none">
+      <path d="M0,30 C300,5 600,55 900,20 C1050,8 1150,42 1200,30 L1200,60 L0,60 Z"
+            fill="#ffffff"/>
+    </svg>
+  </div>
+
+  <!-- ========== CHARACTERS ========== -->
+  <section class="characters-section section" id="characters">
+    <div class="container">
+
+      <div class="characters-header reveal">
+        <p class="section-label">Characters</p>
+        <h2 class="section-title">キャラクター</h2>
+        <p class="section-body">個性あふれる仲間たちが、やさしい物語を紡ぎます。</p>
+      </div>
+
+      <div class="char-grid reveal-children">
+
+        <!-- アマボ -->
+        <article class="char-card char-amabo">
+          <div class="char-avatar" role="img" aria-label="アマボ">🧜‍♀️</div>
+          <h3 class="char-name">アマボ</h3>
+          <p class="char-role">海女ボット・主人公</p>
+          <p class="char-desc">記憶をなくした少女。<br>やさしく、少し不思議な存在。</p>
+        </article>
+
+        <!-- 人魚おじさん -->
+        <article class="char-card char-ojisan">
+          <div class="char-avatar" role="img" aria-label="人魚おじさん">🧜</div>
+          <h3 class="char-name">人魚おじさん</h3>
+          <p class="char-role">最後の人魚・保護者</p>
+          <p class="char-desc">海に生きる、穏やかな大人。<br>アマボを見守る存在。</p>
+        </article>
+
+        <!-- はまち -->
+        <article class="char-card char-hamachi">
+          <div class="char-avatar" role="img" aria-label="はまち">🐕</div>
+          <h3 class="char-name">はまち</h3>
+          <p class="char-role">柴犬・ツッコミ役</p>
+          <p class="char-desc">関西弁で話す、元気でツッコミ役の相棒。</p>
+        </article>
+
+        <!-- ぷる助 -->
+        <article class="char-card char-purusk">
+          <div class="char-avatar" role="img" aria-label="ぷる助">🪼</div>
+          <h3 class="char-name">ぷる助</h3>
+          <p class="char-role">青クラゲ・お調子者</p>
+          <p class="char-desc">青いクラゲの仲間。<br>少しお調子者。</p>
+        </article>
+
+        <!-- ぷるり -->
+        <article class="char-card char-pururi">
+          <div class="char-avatar" role="img" aria-label="ぷるり">🌸</div>
+          <h3 class="char-name">ぷるり</h3>
+          <p class="char-role">ピンククラゲ・姉御肌</p>
+          <p class="char-desc">ピンクのクラゲの仲間。<br>やさしくて繊細。</p>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Wave divider -->
+  <div class="wave" aria-hidden="true">
+    <svg viewBox="0 0 1200 60" preserveAspectRatio="none">
+      <path d="M0,40 C200,10 500,60 800,25 C950,10 1100,50 1200,35 L1200,60 L0,60 Z"
+            fill="#ffffff"/>
+    </svg>
+  </div>
+
+  <!-- ========== CTA ========== -->
+  <section class="cta-section section" id="latest">
+    <div class="container">
+      <div class="cta-inner reveal">
+        <span class="cta-badge">毎週日曜日 11:00 更新</span>
+        <h2 class="cta-title">最新話はこちら</h2>
+        <p class="cta-desc">
+          Day1から無料でお読みいただけます。<br>
+          毎週少しずつ、物語は続いています。
+        </p>
+        <a href="https://note.com/ningyo_ojisan"
+           target="_blank"
+           rel="noopener"
+           class="cta-note-btn">
+          <span class="note-icon">n</span>
+          noteで読む
+        </a>
+        <span class="cta-url">note.com/ningyo_ojisan</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Wave divider -->
+  <div class="wave" aria-hidden="true" style="transform:scaleY(-1) scaleX(-1); margin-bottom:-2px;">
+    <svg viewBox="0 0 1200 60" preserveAspectRatio="none">
+      <path d="M0,30 C200,5 400,55 600,30 C800,5 1000,55 1200,30 L1200,60 L0,60 Z"
+            fill="#f0faff"/>
+    </svg>
+  </div>
+
+  <!-- ========== SNS ========== -->
+  <section class="sns-section section" id="sns">
+    <div class="container">
+
+      <div class="sns-header reveal">
+        <p class="section-label">Follow Us</p>
+        <h2 class="section-title">SNS</h2>
+        <p class="section-body">
+          最新話のお知らせ・イラスト・日々の発信を<br>各SNSで行っています。
+        </p>
+      </div>
+
+      <div class="sns-grid reveal-children">
+
+        <!-- X -->
+        <a href="https://x.com/lamina_lab?s=21"
+           target="_blank" rel="noopener"
+           class="sns-btn sns-btn-x"
+           aria-label="X（Twitter）">
+          <svg class="sns-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.748l7.73-8.835L1.254 2.25H8.08l4.259 5.63L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77z"/>
+          </svg>
+          X（Twitter）
+        </a>
+
+        <!-- Instagram -->
+        <a href="https://www.instagram.com/lamina_mermaid_lab?igsh=cTNhajUybWM2MGc1&utm_source=qr"
+           target="_blank" rel="noopener"
+           class="sns-btn sns-btn-ig"
+           aria-label="Instagram">
+          <svg class="sns-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+          </svg>
+          Instagram
+        </a>
+
+        <!-- YouTube -->
+        <a href="https://youtube.com/channel/UCMZcBe3CwZj4xWxCN66ibRQ?si=QedyA423cTdHsqqY"
+           target="_blank" rel="noopener"
+           class="sns-btn sns-btn-yt"
+           aria-label="YouTube">
+          <svg class="sns-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+          </svg>
+          YouTube
+        </a>
+
+        <!-- TikTok -->
+        <a href="https://www.tiktok.com/@lamina_mermaid_lab?_r=1&_t=ZS-95u42j4nPXM"
+           target="_blank" rel="noopener"
+           class="sns-btn sns-btn-tt"
+           aria-label="TikTok">
+          <svg class="sns-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/>
+          </svg>
+          TikTok
+        </a>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Wave divider -->
+  <div class="wave" aria-hidden="true">
+    <svg viewBox="0 0 1200 60" preserveAspectRatio="none">
+      <path d="M0,20 C300,60 700,0 1200,40 L1200,60 L0,60 Z"
+            fill="#ffffff"/>
+    </svg>
+  </div>
+
+  <!-- ========== ABOUT ========== -->
+  <section class="about-section section" id="about">
+    <div class="container">
+      <div class="about-inner reveal">
+        <span class="about-icon" role="img" aria-label="波">🌊</span>
+        <p class="about-brand">Mermaid Uncle LAB</p>
+        <h2 class="about-title">人魚おじさん物語</h2>
+        <div class="about-divider"></div>
+        <p class="about-body">
+          「人魚おじさん物語」は、<br>
+          やさしい物語を、少しずつ育てていくプロジェクトです。
+        </p>
+        <div class="about-divider"></div>
+        <p class="about-meta">note.com/ningyo_ojisan &nbsp;|&nbsp; 毎週日曜 11:00 更新</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="footer">
+    <p class="footer-logo">人魚おじさん物語</p>
+    <nav aria-label="フッターナビゲーション">
+      <ul class="footer-nav">
+        <li><a href="https://note.com/ningyo_ojisan" target="_blank" rel="noopener">note</a></li>
+        <li><a href="https://x.com/lamina_lab?s=21" target="_blank" rel="noopener">X</a></li>
+        <li><a href="https://www.instagram.com/lamina_mermaid_lab?igsh=cTNhajUybWM2MGc1&utm_source=qr" target="_blank" rel="noopener">Instagram</a></li>
+        <li><a href="https://youtube.com/channel/UCMZcBe3CwZj4xWxCN66ibRQ?si=QedyA423cTdHsqqY" target="_blank" rel="noopener">YouTube</a></li>
+        <li><a href="https://www.tiktok.com/@lamina_mermaid_lab?_r=1&_t=ZS-95u42j4nPXM" target="_blank" rel="noopener">TikTok</a></li>
+      </ul>
+    </nav>
+    <p class="footer-copy">&copy; Mermaid Uncle LAB</p>
+  </footer>
+
+  <!-- ========== JS: Scroll Reveal ========== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const options = {
+        threshold: 0.12,
+        rootMargin: '0px 0px -48px 0px'
+      };
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            // once shown, stop observing
+            observer.unobserve(entry.target);
+          }
+        });
+      }, options);
+
+      document.querySelectorAll('.reveal, .reveal-children').forEach((el) => {
+        observer.observe(el);
+      });
+    })();
+  </script>
+
+</body>
+</html>
